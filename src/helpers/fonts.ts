@@ -1,10 +1,10 @@
-import { JetBrains_Mono, Inter } from "next/font/google";
+import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 
-export const defaultFont = Inter({
+export const defaultFont = Schibsted_Grotesk({
   subsets: ["latin"],
 });
 
 export const codeFont = JetBrains_Mono({
   subsets: ["latin"],
-  weight: "400",
+  weight: "500",
 });

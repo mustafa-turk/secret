@@ -1,47 +1,32 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { RefreshIcon, SpinnerIcon } from "@/components/icon";
+import { motion } from "framer-motion";
 import { useState } from "react";
+import { GrRefresh } from "react-icons/gr";
 
 type Props = {
   onClick: () => void;
 };
 
 export default function Refresh({ onClick }: Props) {
-  const [loading, setLoading] = useState(false);
-
-  function showLoading() {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
-  }
+  const [turns, setTurns] = useState(0);
 
   return (
     <motion.button
-      whileHover={{
-        scale: 1.05,
-      }}
-      disabled={loading}
-      className='p-3 rounded-xl font-semibold'
+      type='button'
+      aria-label='Generate a new password'
+      title='Generate a new password'
+      whileTap={{ scale: 0.94 }}
+      className='grid h-14 w-14 shrink-0 place-items-center rounded-[20px] bg-white/10 text-white transition-colors hover:bg-white/20'
       onClick={() => {
-        showLoading();
+        setTurns(turns + 1);
         onClick();
       }}
     >
-      <AnimatePresence>
-        {loading ? (
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-          >
-            <SpinnerIcon size={24} className='text-zinc-400' />
-          </motion.div>
-        ) : (
-          <motion.div>
-            <RefreshIcon size={24} className='text-zinc-950' />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <motion.span
+        animate={{ rotate: turns * 360 }}
+        transition={{ type: "spring", duration: 0.8, bounce: 0.25 }}
+      >
+        <GrRefresh size={20} aria-hidden />
+      </motion.span>
     </motion.button>
   );
 }

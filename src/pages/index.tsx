@@ -1,62 +1,83 @@
-import AnimatedInput from "@/components/animated-input";
-import Button from "@/components/button";
+import Head from "next/head";
+import { CSSProperties, useState } from "react";
+
+import Backdrop, { Origin } from "@/components/backdrop";
 import Copy from "@/components/copy";
 import Header from "@/components/header";
-import Section from "@/components/section";
+import LengthPicker from "@/components/length-picker";
 import Refresh from "@/components/refresh";
+import SecretText from "@/components/secret-text";
 
+import useCopy from "@/hooks/use-copy";
 import useSecretGenerator from "@/hooks/use-secret-generator";
 
-import { SECRET_LENGTH, SECRET_TYPES, SecretType } from "@/constants";
+import { SECRET_COLOR, SECRET_COLUMNS } from "@/constants";
 
 export default function Home() {
-  const [secret, secretLength, regenerateSecret, setSecretLength] =
-    useSecretGenerator();
+  const { secret, type, regenerate, changeType } = useSecretGenerator();
+  const { status, copy } = useCopy(secret);
+  const [origin, setOrigin] = useState<Origin>({ x: 0, y: 0 });
+
+  const color = SECRET_COLOR[type];
 
   return (
-    <>
-      <Section>
-        <Header />
-        <h1 className='text-4xl font-black tracking-tight text-zinc-950 mb-2'>
-          Generate Your Password
+    <div
+      className='page relative isolate grid min-h-dvh grid-rows-[1fr_auto_1fr] justify-items-center gap-4 px-4 py-3 sm:py-5 text-zinc-950'
+      style={{ "--ground": color } as CSSProperties}
+    >
+      <Head>
+        <meta name='theme-color' content={color} key='theme-color' />
+      </Head>
+      <Backdrop color={color} origin={origin} />
+
+      <Header />
+
+      <main className='w-full max-w-[clamp(560px,88dvh,680px)]'>
+        <h1 className='text-balance text-center text-[clamp(2.125rem,min(7vw,7dvh),3.75rem)] font-bold leading-none tracking-[-0.035em]'>
+          Generate your password
         </h1>
-        <p className='mb-10'>Your secure passwords, only for your eyes.</p>
-      </Section>
+        <p className='mb-6 mt-3 text-balance text-center sm:mb-8 sm:text-lg'>
+          Your secure passwords, only for your eyes.
+        </p>
 
-      <Section>
-        <div className='generator rounded-3xl bg-white p-3 flex flex-col gap-3 backdrop-blur-md bg-white/70 border border-zinc-200'>
-          <div className='flex gap-3'>
-            {Object.keys(SECRET_TYPES).map((type) => {
-              const secretType = type as SecretType;
-              return (
-                <Button
-                  key={type}
-                  onClick={() => setSecretLength(SECRET_LENGTH[secretType])}
-                  selected={SECRET_LENGTH[secretType] === secretLength}
-                >
-                  {SECRET_TYPES[secretType]}
-                </Button>
-              );
-            })}
+        <div className='rounded-[32px] bg-zinc-950 p-3'>
+          <div className='secret-frame'>
+            {secret && (
+              <SecretText
+                key={secret}
+                value={secret}
+                columns={SECRET_COLUMNS[type]}
+                copied={status === "copied"}
+              />
+            )}
           </div>
-          <div className='flex bg-white rounded-2xl p-1 border border-zinc-200 items-center'>
-            <div className='w-full mr-2 relative'>
-              <AnimatedInput value={secret} />
-              <div className='absolute right-0 h-full top-0 w-[30px] bg-gradient-to-r from-transparent to-white' />
+
+          <div className='flex flex-col gap-2 sm:flex-row'>
+            <LengthPicker
+              selected={type}
+              onSelect={(next, from) => {
+                setOrigin(from);
+                changeType(next);
+              }}
+            />
+            <div className='flex gap-2'>
+              <Refresh onClick={regenerate} />
+              <Copy status={status} onClick={copy} />
             </div>
-            <Refresh onClick={regenerateSecret} />
-            <Copy value={secret} />
           </div>
         </div>
-      </Section>
+      </main>
 
-      <Section>
-        <div className='text-center mt-10 text-sm'>
-          <a href='https://mustafaturk.com' target='_blank' rel='noreferrer' className="opacity-50 hover:opacity-100 transition-opacity">
-            Created by Mustafa Türk
-          </a>
-        </div>
-      </Section>
-    </>
+      <footer className='self-end'>
+        <a
+          href='https://mustafaturk.com'
+          target='_blank'
+          rel='noreferrer'
+          className='link'
+        >
+          Created by Mustafa Türk
+        </a>
+      </footer>
+    </div>
   );
 }

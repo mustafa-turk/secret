@@ -1,3 +1,71 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid theme("colors.zinc.950");
+    outline-offset: 3px;
+  }
+
+  main button:focus-visible {
+    outline-color: white;
+    outline-offset: 2px;
+  }
+
+  .page ::selection {
+    background: var(--ground);
+    color: theme("colors.zinc.950");
+  }
+}
+
+@layer components {
+  .link {
+    @apply inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-current;
+  }
+
+  /* Same proportions for every length, see SECRET_COLUMNS. */
+  .secret-frame {
+    @apply mx-3 mb-3 flex items-center sm:mx-5;
+    aspect-ratio: 1.95;
+    container-type: inline-size;
+  }
+
+  /* A JetBrains Mono character is 0.6em wide. The extra 0.05 leaves room for
+     rounding, so that a line always holds exactly --columns characters. */
+  .secret {
+    display: block;
+    width: 100%;
+    font-size: calc(100cqw / (var(--columns) * 0.6 + 0.05));
+    line-height: 1.12;
+    font-variant-ligatures: none;
+    word-break: break-all;
+    line-break: anywhere;
+  }
+
+  .secret > span {
+    transition: color 0.25s;
+  }
+
+  /* Sweeps over the characters to show that all of them were copied. */
+  .secret-copied > span {
+    animation: copied 0.45s calc(var(--i) * 0.35s) ease-out;
+  }
+}
+
+@keyframes copied {
+  30% {
+    color: var(--ground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-copied > span {
+    animation: none;
+  }
+}

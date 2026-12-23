@@ -1,25 +1,27 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import createRandomString from "@/helpers/create-random-string";
 
-import { SECRET_LENGTH } from "@/constants";
+import { SECRET_LENGTH, SecretType } from "@/constants";
 
-export default function useSecretGenerator(): [
-  string,
-  number,
-  () => void,
-  (number: number) => void
-] {
-  const [secretLength, setSecretLength] = useState<number>(SECRET_LENGTH.SHORT);
-  const [secret, setSecret] = useState<string>("");
-
-  const generateSecret = () => {
-    setSecret(createRandomString(secretLength));
-  };
+export default function useSecretGenerator() {
+  const [type, setType] = useState<SecretType>("SHORT");
+  // Empty until mounted, so a secret is never part of the server-rendered HTML.
+  const [secret, setSecret] = useState("");
 
   useEffect(() => {
-    setSecret(createRandomString(secretLength));
-  }, [secretLength]);
+    setSecret(createRandomString(SECRET_LENGTH.SHORT));
+  }, []);
 
-  return [secret, secretLength, generateSecret, setSecretLength];
+  const regenerate = useCallback(() => {
+    setSecret(createRandomString(SECRET_LENGTH[type]));
+  }, [type]);
+
+  // Updates both together, so the layout never shows a secret of another length.
+  const changeType = useCallback((next: SecretType) => {
+    setType(next);
+    setSecret(createRandomString(SECRET_LENGTH[next]));
+  }, []);
+
+  return { secret, type, regenerate, changeType };
 }
